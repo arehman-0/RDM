@@ -15,6 +15,7 @@ mod process;
 mod queue;
 mod shell;
 mod stream_dl;
+mod update;
 #[cfg(test)]
 mod testutil;
 mod youtube;
@@ -1259,6 +1260,8 @@ fn main() {
             shell::open_browser_extensions_page,
             shell::reveal_unpacked_extension,
             shell::set_extension_setup_done,
+            update::check_app_update,
+            update::open_update_page,
         ])
         .setup(move |app| {
             let handle = app.handle();

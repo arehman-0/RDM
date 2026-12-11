@@ -254,3 +254,13 @@ export interface ExtensionSetupInfo {
   /** The unpacked extension shipped with the installer, if present. */
   unpackedDir: string | null;
 }
+
+/** `check_app_update` result. */
+export interface UpdateInfo {
+  current: string;
+  latest: string;
+  available: boolean;
+  /** Release page (opened through `open_update_page`). */
+  url: string;
+  notes: string;
+}

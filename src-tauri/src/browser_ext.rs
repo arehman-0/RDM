@@ -273,12 +273,12 @@ pub fn reveal_unpacked() -> Result<(), String> {
 }
 
 #[cfg(windows)]
-fn open_default(target: &str) -> Result<(), String> {
+pub(crate) fn open_default(target: &str) -> Result<(), String> {
     spawn(Path::new("explorer.exe"), target)
 }
 
 #[cfg(unix)]
-fn open_default(target: &str) -> Result<(), String> {
+pub(crate) fn open_default(target: &str) -> Result<(), String> {
     let opener = if cfg!(target_os = "macos") {
         "open"
     } else {

@@ -5,7 +5,7 @@ import { BridgeRequests } from "./components/BridgeRequests";
 import { BrowserIntegrationPanel } from "./components/BrowserIntegrationPanel";
 import { ComponentsSetup } from "./components/ComponentsSetup";
 import { ExtensionSetup } from "./components/ExtensionSetup";
-import { ComponentsPanel, PairingPrompt, StartupPanel } from "./components/ShellPanels";
+import { AppUpdatePanel, ComponentsPanel, PairingPrompt, StartupPanel } from "./components/ShellPanels";
 import type { CardCommand } from "./components/DownloadCard";
 import { DownloadList } from "./components/DownloadList";
 import { Header } from "./components/Header";
@@ -112,6 +112,7 @@ export default function App() {
         onChange={saveAppSettings}
         onExtensionSetup={() => setExtensionDone(false)}
       />
+      <AppUpdatePanel flash={flash} />
       <BridgeRequests pending={bridge.pending} flash={flash} />
       <DownloadList cards={cards} onCommand={onCommand} onClearCompleted={clearCompleted} />
       <LogPanel />

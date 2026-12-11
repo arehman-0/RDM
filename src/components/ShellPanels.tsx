@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/tauri";
 import { describeOutcome, sourceText } from "../lib/components";
-import type { AppSettings, ComponentsInfo, PairingPrompt as Prompt, YtdlpInfo } from "../types";
+import { describeUpdate } from "../lib/update";
+import type {
+  AppSettings,
+  ComponentsInfo,
+  PairingPrompt as Prompt,
+  UpdateInfo,
+  YtdlpInfo,
+} from "../types";
 
 /** Settings: the video tools, their versions, and yt-dlp updates. */
 export function ComponentsPanel({
@@ -155,5 +162,39 @@ export function PairingPrompt({ prompt }: { prompt: Prompt | null }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Settings: "Check for updates" (notify-only; the user installs from the release page). */
+export function AppUpdatePanel({ flash }: { flash: (msg: string) => void }) {
+  const [checking, setChecking] = useState(false);
+  const [info, setInfo] = useState<UpdateInfo | null>(null);
+
+  const check = () => {
+    setChecking(true);
+    invoke<UpdateInfo>("check_app_update")
+      .then((r) => {
+        setInfo(r);
+        flash(describeUpdate(r));
+      })
+      .catch((e) => flash(`Update check failed: ${String(e)}`))
+      .finally(() => setChecking(false));
+  };
+
+  return (
+    <section className="controls">
+      <button className="linklike" onClick={check} disabled={checking}>
+        {checking ? "Checking…" : "Check for app updates"}
+      </button>
+      {info?.available && (
+        <button
+          className="linklike"
+          title={info.notes}
+          onClick={() => invoke("open_update_page", { url: info.url }).catch((e) => flash(String(e)))}
+        >
+          Download {info.latest}
+        </button>
+      )}
+    </section>
   );
 }
