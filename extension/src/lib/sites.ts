@@ -70,6 +70,25 @@ export const KNOWN_SITES: KnownSite[] = [
     cdnDomains: ["dmcdn.net"],
     isVideo: (host, path) => (hostMatches(host, "dai.ly") ? path.length > 1 : path.startsWith("/video/")),
   },
+  {
+    name: "Streamable",
+    domains: ["streamable.com"],
+    cdnDomains: [],
+    isVideo: (_h, path) => path.length > 1,
+  },
+  {
+    name: "Bilibili",
+    domains: ["bilibili.com", "b23.tv"],
+    cdnDomains: ["bilivideo.com", "hdslb.com"],
+    isVideo: (host, path) => (hostMatches(host, "b23.tv") ? path.length > 1 : path.startsWith("/video/")),
+  },
+  {
+    name: "Rumble",
+    domains: ["rumble.com"],
+    cdnDomains: ["rmbl.ws"],
+    // Video pages are /v<id>-title.html; channels and the home page are not.
+    isVideo: (_h, path) => path.startsWith("/v") && path.endsWith(".html"),
+  },
 ];
 
 /** `host` is `domain` or a subdomain of it — never a substring match. */

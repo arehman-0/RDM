@@ -445,6 +445,10 @@ describe("video pages match the app's yt-dlp detection", () => {
       "https://dai.ly/x8abc",
       "https://www.tiktok.com/@user/video/7234567890",
       "https://vm.tiktok.com/ZMabc/",
+      "https://streamable.com/abc12",
+      "https://www.bilibili.com/video/BV1xx411c7mD",
+      "https://b23.tv/abc123",
+      "https://rumble.com/v4abcd-some-title.html",
     ]) {
       expect(isKnownVideoPage(url), url).toBe(true);
     }
@@ -460,6 +464,11 @@ describe("video pages match the app's yt-dlp detection", () => {
       "https://www.dailymotion.com/",
       "https://www.tiktok.com/@user",
       "https://fb.watch/",
+      "https://streamable.com/",
+      "https://www.bilibili.com/",
+      "https://rumble.com/",
+      "https://rumble.com/c/SomeChannel",
+      "https://evilrumble.com/v4abcd-x.html",
       "https://evilfacebook.com/watch?v=1",
       "https://facebook.com.evil.example/reel/1",
     ]) {

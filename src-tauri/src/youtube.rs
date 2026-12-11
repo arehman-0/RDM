@@ -182,6 +182,8 @@ fn is_video_page(host: &str, path: &str) -> bool {
         "clips.twitch.tv",
         "vm.tiktok.com",
         "vt.tiktok.com",
+        "streamable.com",
+        "b23.tv",
     ]
     .iter()
     .any(|d| on(d))
@@ -214,6 +216,17 @@ fn is_video_page(host: &str, path: &str) -> bool {
     }
     if on("dailymotion.com") {
         return starts(&["/video/"]);
+    }
+    if on("bilibili.com") {
+        return starts(&["/video/"]);
+    }
+    if on("rumble.com") {
+        // Video pages are `/v<id>-title.html`; channels and the home page are not.
+        return path.starts_with("/v")
+            && path
+                .split(['?', '#'])
+                .next()
+                .is_some_and(|p| p.ends_with(".html"));
     }
     false
 }
@@ -516,6 +529,11 @@ mod tests {
             // TikTok.
             "https://www.tiktok.com/@user/video/7234567890",
             "https://vm.tiktok.com/ZMabc/",
+            // Streamable, Bilibili, Rumble.
+            "https://streamable.com/abc12",
+            "https://www.bilibili.com/video/BV1xx411c7mD",
+            "https://b23.tv/abc123",
+            "https://rumble.com/v4abcd-some-title.html",
         ] {
             assert!(is_stream_site(url), "should detect {url}");
         }
@@ -537,6 +555,11 @@ mod tests {
             "https://www.dailymotion.com/",
             "https://www.tiktok.com/@user",
             "https://fb.watch/",
+            "https://streamable.com/",
+            "https://www.bilibili.com/",
+            "https://rumble.com/",
+            "https://rumble.com/c/SomeChannel",
+            "https://evilrumble.com/v4abcd-x.html",
             "https://evilfacebook.com/watch?v=1",
             "https://facebook.com.evil.example/reel/1",
             "https://cdn.example.com/video.mp4",
