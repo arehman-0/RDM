@@ -97,35 +97,35 @@ uploads them as artifacts; it never publishes. Store kit for the extension:
 ## Project layout
 
 ```
-F:\IDM_replica
-├── index.html
-├── package.json            # React / Tauri / Vite deps
-├── vite.config.ts
-├── tsconfig.json
-├── src/                    # Frontend
-│   ├── main.tsx
+.
+├── index.html, package.json, vite.config.ts, tsconfig.json
+├── src/                    # Frontend (React + TS, passive mirror of engine state)
 │   ├── App.tsx             # Composition + card command dispatch
 │   ├── types.ts            # IPC payload types (mirror the Rust structs)
-│   ├── components/         # AddDownloadForm, SettingsPanel, DownloadList,
-│   │                       # DownloadCard, SegmentBars, EmptyState, LogPanel, Header
+│   ├── components/         # AddDownloadForm, DownloadList/Card, SegmentBars, SettingsPanel,
+│   │                       # BrowserIntegrationPanel, ExtensionSetup, ConfirmWindow, ShellPanels, LogPanel
 │   ├── hooks/              # useDownloadEvents, useTauriEvent, useSettings, useLogs, useToast
-│   ├── lib/                # Pure logic + Vitest tests: cards (reducer), status, format, input
-│   └── styles.css
-└── src-tauri/              # Backend
-    ├── Cargo.toml          # Tokio / reqwest / tauri / serde …
-    ├── build.rs
-    ├── tauri.conf.json
-    └── src/
-        ├── main.rs         # Tauri commands + IPC bridge + YouTube pipeline
-        ├── bridge.rs       # Browser-extension HTTP API on 127.0.0.1 (BridgeHost trait)
-        ├── downloader.rs   # The segmentation engine (core)
-        ├── queue.rs        # Queue: concurrency cap, scheduling (QueueHost trait)
-        ├── history.rs      # Persistence: downloads.json, restore rules (StateStore trait)
-        ├── youtube.rs      # yt-dlp extraction layer
-        ├── muxer.rs        # FFmpeg copy-mux layer
-        ├── opener.rs       # Open file / show in folder (validated, id-only)
-        ├── logs.rs         # tracing layer feeding the in-app log panel
-        └── process.rs      # Spawning external tools (no console, tree kill)
+│   └── lib/                # Pure logic + Vitest tests: cards (reducer), status, format, input
+├── src-tauri/              # Backend (Rust)
+│   ├── components.json     # Pinned yt-dlp / QuickJS / FFmpeg versions + SHA-256
+│   ├── extension-store.json# Store IDs/URLs for the browser extension
+│   ├── installer/          # NSIS template (changes marked `IDM:`)
+│   └── src/
+│       ├── main.rs         # Tauri commands, IPC bridge, YouTube orchestration, preflight
+│       ├── downloader.rs   # The segmentation engine (core)
+│       ├── bridge.rs       # Browser-extension HTTP API on 127.0.0.1 (BridgeHost trait)
+│       ├── youtube.rs      # yt-dlp extraction (Extractor trait)
+│       ├── stream_dl.rs    # HLS/DASH manifest jobs via yt-dlp
+│       ├── muxer.rs        # FFmpeg copy-mux
+│       ├── components.rs   # Component manager (find/install/update tools)
+│       ├── queue.rs        # Concurrency cap, scheduling, priority
+│       ├── history.rs      # Persisted download list + restore
+│       ├── shell.rs        # Tray, hide-to-tray, setup/settings commands
+│       ├── app_settings.rs # settings.json + "Start with Windows"
+│       ├── browser_ext.rs  # Extension setup / browser detection
+│       └── opener.rs, logs.rs, process.rs, instance_lock.rs
+├── extension/              # Chrome MV3 extension (+ store/ kit, Vitest tests)
+└── scripts/                # Installer build, component fetch, smoke test, benchmark
 ```
 
 ## Prerequisites
