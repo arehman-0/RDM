@@ -332,7 +332,22 @@ button.ghost:hover {
 }
 .dashboard-tools {
   display: flex;
-  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.dashboard-tools .list-search {
+  flex: 1 1 180px;
+  min-width: 140px;
+}
+.filter-chip.on {
+  font-weight: 600;
+  text-decoration: underline;
+}
+.list-empty {
+  opacity: 0.7;
+  text-align: center;
+  margin: 24px 0;
 }
 .schedule-wrap input[type="datetime-local"] {
   color-scheme: dark;
