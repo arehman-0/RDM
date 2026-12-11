@@ -2901,4 +2901,108 @@ mod join_tests {
             assert!(join_inside(dir, bad).is_err(), "{bad:?}");
         }
     }
+
+    #[test]
+    fn backoff_doubles_then_caps() {
+        let ms = |n| backoff_base(n).as_millis();
+        assert_eq!(ms(1), 250);
+        assert_eq!(ms(2), 500);
+        assert_eq!(ms(3), 1000);
+        assert_eq!(ms(6), 8000);
+        // The exponent is capped, so later retries never wait longer.
+        assert_eq!(ms(7), 8000);
+        assert_eq!(ms(50), 8000);
+        // 0 is treated like the first retry, not an underflow.
+        assert_eq!(ms(0), 250);
+    }
+
+    #[test]
+    fn percent_decoding_keeps_bad_escapes() {
+        assert_eq!(percent_decode("a%20b"), "a b");
+        assert_eq!(percent_decode("%E2%9C%93.txt"), "\u{2713}.txt");
+        assert_eq!(percent_decode("100%"), "100%");
+        assert_eq!(percent_decode("%zz.bin"), "%zz.bin");
+        assert_eq!(percent_decode(""), "");
+    }
+
+    #[test]
+    fn content_disposition_parsing() {
+        let n = |cd| disposition_file_name(cd);
+        assert_eq!(
+            n("attachment; filename=\"a.zip\"").as_deref(),
+            Some("a.zip")
+        );
+        assert_eq!(n("attachment; filename=a.zip").as_deref(), Some("a.zip"));
+        // A semicolon inside quotes belongs to the name.
+        assert_eq!(
+            n("attachment; filename=\"a;b.zip\"").as_deref(),
+            Some("a;b.zip")
+        );
+        // filename* (RFC 5987) wins over filename, whichever comes first.
+        assert_eq!(
+            n("attachment; filename=\"fallback.zip\"; filename*=UTF-8''real%20name.zip").as_deref(),
+            Some("real%20name.zip")
+        );
+        assert_eq!(
+            n("attachment; filename*=UTF-8''real.zip; filename=\"fallback.zip\"").as_deref(),
+            Some("real.zip")
+        );
+        assert_eq!(n("inline"), None);
+        assert_eq!(n("attachment; filename=\"  \""), None);
+    }
+
+    #[test]
+    fn file_name_prefers_disposition_then_url_then_fallback() {
+        assert_eq!(
+            choose_file_name(
+                "https://h.example/dl?id=1",
+                Some("attachment; filename=\"x.iso\"")
+            ),
+            "x.iso"
+        );
+        assert_eq!(
+            choose_file_name("https://h.example/files/a%20b.zip?sig=1#frag", None),
+            "a b.zip"
+        );
+        // A hostile disposition falls back to the URL, not to a path escape.
+        assert_eq!(
+            choose_file_name(
+                "https://h.example/real.bin",
+                Some("attachment; filename=\"..\\\\..\\\\\"")
+            ),
+            "real.bin"
+        );
+        assert_eq!(
+            choose_file_name("https://h.example/", None),
+            FALLBACK_FILE_NAME
+        );
+    }
+
+    #[test]
+    fn url_segment_ignores_query_and_fragment() {
+        assert_eq!(url_last_segment("https://h/a/b.zip?x=/y"), Some("b.zip"));
+        assert_eq!(url_last_segment("https://h/a/b.zip#f/g"), Some("b.zip"));
+        assert_eq!(url_last_segment("https://h"), None);
+        assert_eq!(url_last_segment("https://h/dir/"), None);
+    }
+
+    #[test]
+    fn long_names_keep_a_short_extension() {
+        let long = format!("{}.mkv", "a".repeat(500));
+        let out = safe_file_name(&long).unwrap();
+        assert_eq!(out.chars().count(), MAX_FILE_NAME_CHARS);
+        assert!(out.ends_with(".mkv"));
+        // No usable extension: plain truncation.
+        let noext = "b".repeat(500);
+        assert_eq!(
+            safe_file_name(&noext).unwrap().chars().count(),
+            MAX_FILE_NAME_CHARS
+        );
+        // Multibyte names are cut on character boundaries (no panic).
+        let wide = "\u{4e2d}".repeat(300);
+        assert_eq!(
+            safe_file_name(&wide).unwrap().chars().count(),
+            MAX_FILE_NAME_CHARS
+        );
+    }
 }
